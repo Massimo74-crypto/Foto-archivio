@@ -1083,7 +1083,7 @@ window.SAS_LOGO_H=40;
     if(!item)return;
     window._SAS_firstIncompletoIdx=item.idx;
     window._SAS_firstIncompletoId=item.id;
-    let id=String(item.id||"").replace(/"/g,"\\"");
+    let id=String(item.id||"");
     let el=id?document.querySelector('[data-attività-id="'+id+'"]'):null;
     if(el){el.scrollIntoView({behavior:"smooth",block:"center"});return;}
     window.scrollTo({top:0,behavior:"smooth"});
