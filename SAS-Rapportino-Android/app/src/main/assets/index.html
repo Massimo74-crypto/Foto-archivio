@@ -228,11 +228,11 @@ return[...k]
 window.SAS_insertAfter=(id)=>{window._SAS_pendingInsertId=id;let m=document.getElementById("sas-inserisci-intervento-modal");if(m)m.style.display="flex";};
 window.SAS_confirmInsert=(mode)=>{
 let id=window._SAS_pendingInsertId;if(!id)return;
-g(prev=>{let idx=prev.findIndex(x=>x.id===id);if(idx<0||idx>=prev.length-1)return prev;let before=prev[idx],next=prev[idx+1];if(!before.fine||!next.fine){window.alert("Per inserire qui, completa prima l'orario di fine dell'intervento precedente e di quello successivo.");return prev;}
+g(prev=>{let idx=prev.findIndex(x=>x.id===id);if(idx<0||idx>=prev.length-1)return prev;let before=prev[idx],next=prev[idx+1];if(sasTimeToMin(before.fine)===null||sasTimeToMin(next.fine)===null){window.alert("Per inserire qui, completa prima gli orari di fine dell'intervento precedente e di quello successivo.");return prev;}
 let newId="i"+Date.now()+Math.random(),row={id:newId,cliente:"",tipo:"",commessa:"",fornitore:"",report:"FDL",fdl:"",inizio:before.fine,fine:"",descrizione:"",attivitaDerivate:"",note:""};
-if(mode==="shift"&&(!next.inizio||!next.fine)){window.alert("Per spostare gli interventi successivi, completa prima gli orari dell'intervento seguente.");return prev;}
-if(mode==="reduce")window._SAS_insertModeA={id:newId};
-else window._SAS_insertShift={id:newId,appliedDelta:0};
+if(mode==="shift"&&(sasTimeToMin(next.inizio)===null||sasTimeToMin(next.fine)===null)){window.alert("Per spostare gli interventi successivi, completa prima gli orari dell'intervento seguente.");return prev;}
+if(mode==="reduce"){window._SAS_insertShift=null;window._SAS_insertModeA={id:newId};}
+else{window._SAS_insertModeA=null;window._SAS_insertShift={id:newId,appliedDelta:0};}
 return [...prev.slice(0,idx+1),row,...prev.slice(idx+1)];
 });
 let m=document.getElementById("sas-inserisci-intervento-modal");if(m)m.style.display="none";window._SAS_pendingInsertId=null;
