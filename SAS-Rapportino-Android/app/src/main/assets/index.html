@@ -296,6 +296,7 @@ try{
       modal.style.display="flex";
       window._SAS_firstIncompletoId=incompleti[0].id;
       window._SAS_firstIncompletoIdx=incompleti[0].idx;
+      window._SAS_incompleti=incompleti;
     }
     return;
   }
@@ -1034,6 +1035,8 @@ window.SAS_LOGO_H=40;
   $("sas-incompleto-btn-close")?.addEventListener("click", hideIncompleto);
   $("sas-incompleto-btn-go")?.addEventListener("click", function(){
     hideIncompleto();
+    let nextBtn=sasEnsureNextButton();
+    nextBtn.style.display="block";
     try{
       let idx=window._SAS_firstIncompletoIdx;
       let id=window._SAS_firstIncompletoId;
@@ -1052,6 +1055,60 @@ window.SAS_LOGO_H=40;
       }
     }catch(e){window.scrollTo({top:0, behavior:"smooth"});}
   });
+
+  // Navigazione progressiva delle anomalie: aggiorna sempre i dati correnti prima di scegliere la prossima.
+  let sasNextButton=null;
+  function sasEnsureNextButton(){
+    if(sasNextButton)return sasNextButton;
+    sasNextButton=document.createElement("button");
+    sasNextButton.id="sas-prossima-correzione";
+    sasNextButton.type="button";
+    sasNextButton.textContent="PROSSIMA CORREZIONE";
+    sasNextButton.style.cssText="display:none;position:fixed;left:16px;right:16px;bottom:18px;z-index:100000;height:48px;border-radius:14px;background:#f59e0b;color:#111827;font-weight:900;font-size:13px;letter-spacing:.03em;box-shadow:0 6px 22px rgba(0,0,0,.35);";
+    document.body.appendChild(sasNextButton);
+    sasNextButton.addEventListener("click",sasGoNextIncomplete);
+    return sasNextButton;
+  }
+  function sasReadIncomplete(){
+    let rows=Array.isArray(window._SAS_a)?window._SAS_a:[];
+    let out=[];
+    rows.forEach((it,idx)=>{
+      if(!it||it.tipo==="PAUSA PRANZO")return;
+      let s=parseMin(it.inizio),e=parseMin(it.fine);
+      if(s===null||e===null||e<=s)out.push({idx,id:it.id,cliente:it.cliente||"Senza cliente",inizio:it.inizio||"--:--",fine:it.fine||"--:--"});
+    });
+    return out;
+  }
+  function sasScrollToIncomplete(item){
+    if(!item)return;
+    window._SAS_firstIncompletoIdx=item.idx;
+    window._SAS_firstIncompletoId=item.id;
+    let id=String(item.id||"").replace(/"/g,"\\"");
+    let el=id?document.querySelector('[data-attività-id="'+id+'"]'):null;
+    if(el){el.scrollIntoView({behavior:"smooth",block:"center"});return;}
+    window.scrollTo({top:0,behavior:"smooth"});
+    setTimeout(()=>{
+      let target=null;
+      document.querySelectorAll("div").forEach(d=>{
+        if(!target&&d.textContent&&d.textContent.includes("ATTIVITÀ "+(item.idx+1)))target=d;
+      });
+      if(target)target.scrollIntoView({behavior:"smooth",block:"center"});
+    },250);
+  }
+  function sasGoNextIncomplete(){
+    let remaining=sasReadIncomplete();
+    if(!remaining.length){
+      if(sasNextButton)sasNextButton.style.display="none";
+      window._SAS_incompleti=[];
+      return;
+    }
+    let current=Number.isInteger(window._SAS_firstIncompletoIdx)?window._SAS_firstIncompletoIdx:-1;
+    let next=remaining.find(x=>x.idx>current)||remaining[0];
+    window._SAS_incompleti=remaining;
+    sasScrollToIncomplete(next);
+    if(sasNextButton)sasNextButton.textContent="PROSSIMA CORREZIONE ("+remaining.length+")";
+  }
+
   $("sas-incompleto-modal")?.addEventListener("click", function(e){if(e.target.id==="sas-incompleto-modal") hideIncompleto();});
   $("sas-pausa-overlap-modal")?.addEventListener("click", function(e){if(e.target.id==="sas-pausa-overlap-modal") hideOverlap();});
 })();
