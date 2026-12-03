@@ -262,7 +262,7 @@ window.SAS_quickAddCommit=()=>{
     let found=o.find(x=>x.cliente===client&&x.titolo.toLowerCase()===name.toLowerCase());
     let value=found?(found.numero||`${found.titolo} - ${found.cliente}`):`${name} - ${client}`;
     if(!found)i(prev=>[...prev,{id:"co"+Date.now(),numero:"",cliente:client,titolo:name}]);
-    if(rowId)rn(rowId,{commessa:value});
+    if(rowId)rn(rowId,{cliente:client,commessa:value});
   }else if(type==="fornitore"){
     let found=fornitori.find(x=>x.nome.toLowerCase()===name.toLowerCase());
     if(!found)setFornitori(prev=>[...prev,{id:"for"+Date.now(),nome:name}]);
