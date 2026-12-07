@@ -195,6 +195,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun prepareArchiveFolders() {
+        // Archive safety: preserve existing user folders and files.
         // Non eseguire reset distruttivi: gli archivi esistenti devono restare intatti.
         listOf(false, true).forEach { isVideo ->
             val root = archiveRoot(isVideo)
