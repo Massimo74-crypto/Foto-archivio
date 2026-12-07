@@ -431,13 +431,13 @@ class MainActivity : ComponentActivity() {
         categories.addView(actionButton(if (activeCategory == "PERSONALE") "👤  PERSONALE  ✓" else "👤  PERSONALE") {
             activeCategory = "PERSONALE"
             prefs.edit().putString("active_category", activeCategory).apply()
-            showHome()
+            showFolderList(activeCategory)
             toast("Archivio attivo: PERSONALE")
         }, LinearLayout.LayoutParams(0, dp(58), 1f).apply { rightMargin = dp(7) })
         categories.addView(actionButton(if (activeCategory == "LAVORO") "💼  LAVORO  ✓" else "💼  LAVORO") {
             activeCategory = "LAVORO"
             prefs.edit().putString("active_category", activeCategory).apply()
-            showHome()
+            showFolderList(activeCategory)
             toast("Archivio attivo: LAVORO")
         }, LinearLayout.LayoutParams(0, dp(58), 1f).apply { leftMargin = dp(7) })
         root.addView(categories, LinearLayout.LayoutParams(-1, dp(58)).apply {
@@ -1028,6 +1028,8 @@ class MainActivity : ComponentActivity() {
 
     private fun showFolderList(category: String) {
         explorerCategory = category
+        activeCategory = category
+        prefs.edit().putString("active_category", category).apply()
         explorerFolder = ""
         selectedPhotos.clear()
         selectedFolders.clear()
@@ -1075,7 +1077,12 @@ class MainActivity : ComponentActivity() {
         root.addView(HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false; isFillViewport = false; addView(crumbs)
         }, LinearLayout.LayoutParams(-1, dp(44)).apply { topMargin = dp(3); bottomMargin = dp(5) })
-        root.addView(actionButton("＋ NUOVA SOTTOCARTELLA") {
+        root.addView(actionButton("📷  FOTOCAMERA") {
+            activeCategory = explorerCategory
+            prefs.edit().putString("active_category", activeCategory).apply()
+            launchCamera()
+        }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(5) })
+        root.addView(actionButton(if (current.isBlank()) "＋ NUOVA CARTELLA" else "＋ NUOVA SOTTOCARTELLA") {
             createChildFolder(current)
         }, LinearLayout.LayoutParams(-1, dp(46)))
         root.addView(actionButton("⬇ IMPORTA FOTO E VIDEO QUI") {
