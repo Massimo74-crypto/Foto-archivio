@@ -281,7 +281,7 @@ class MainActivity : ComponentActivity() {
             .setItems(arrayOf("👤  PERSONALE", "💼  LAVORO")) { _, which ->
                 activeCategory = if (which == 1) "LAVORO" else "PERSONALE"
                 prefs.edit().putString("active_category", activeCategory).apply()
-                showHome()
+                showFolderList(activeCategory)
             }
             .setCancelable(false)
             .show()
