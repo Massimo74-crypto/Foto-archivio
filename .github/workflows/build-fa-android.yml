@@ -1,3 +1,4 @@
+# Rebuild signed APK after archive-safety correction
 name: Build FA Android APK
 
 on:
